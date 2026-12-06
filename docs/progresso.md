@@ -138,3 +138,27 @@ A verificação anterior relatada no histórico da sessão era feita em outra pa
 - Ajustadas funções auxiliares RLS: proprietário é participante e mestre da própria campanha, mesmo sem linha redundante em `campaign_members`.
 - Lint, typecheck e Vitest (10 arquivos/20 testes) passaram. Nenhum modelo real foi chamado; geração automatizada depende de credencial/configuração e worker, e continua desativada.
 - Próximo: Sprint 10 — mapas, tokens e mesa responsiva com modo textual.
+
+## Sprint 10A — mapa privado da campanha
+
+**Estado:** implementação local concluída; validação em Supabase real pendente.
+
+- Criado o bucket privado `campaign-maps` (PNG/JPEG/WebP, até 8 MiB), a tabela `campaign_maps` e policies RLS para metadados e objetos, em `supabase/migrations/202612050009_private_campaign_maps.sql`.
+- O servidor valida sessão, papel de mestre, MIME, tamanho e assinatura binária. O mapa só vira ativo após upload e registro confirmados; a troca é transacional, preserva o ativo anterior em caso de falha e permite retry da ativação.
+- Adicionada a rota de mesa `/campanhas/[campaignId]`: membros autorizados consultam o mapa ativo sob RLS e recebem imagem por URL assinada temporária; mestres enviam mapas e podem ativar tanto o novo envio como versões existentes.
+- Configurado limite de 9 MiB nas Server Actions para receber arquivos de até 8 MiB com envelope multipart.
+
+### Verificações executadas
+
+- `npm.cmd run lint`: passou; antes do ajuste de renderização apontou aviso de `<img>`, posteriormente trocado por `next/image` não otimizado para URL assinada.
+- `npm.cmd run typecheck`: passou.
+- `npm.cmd test`: primeira tentativa bloqueada pelo sandbox (`spawn EPERM` ao iniciar workers, sem testes executados); repetida fora do sandbox: passou, 11 arquivos e 23 testes.
+
+### Verificações bloqueadas / integração real
+
+- Supabase não está configurado no ambiente (`.env.example` contém somente nomes das variáveis). Não foi possível aplicar a migration nem comprovar o aceite em serviço real.
+- Ainda executar em Supabase local/de teste: enviar e ativar imagem como mestre; ler após recarregar como membro; verificar que conta externa não seleciona metadados nem baixa o objeto; forçar falha/rollback de ativação e confirmar que o mapa anterior permanece; testar limites/MIME nas policies de Storage e RLS.
+
+### Próximo cartão
+
+- Sprint 10B — tokens e mesa responsiva com modo textual.

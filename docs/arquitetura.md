@@ -84,3 +84,11 @@ As funções `is_campaign_member` e `has_campaign_role` são `SECURITY DEFINER`,
 ## IA assistida e aprovação (Sprint 9)
 
 Conteúdo de modelo permanece proposta não confiável em `ai_narration_drafts`. A consulta dos participantes retorna somente `approved`; revisão é exclusiva do mestre/proprietário e registrada com ator/hora. O fluxo local testa transições, mas a migration e o isolamento de duas contas precisam ser verificadas em Postgres real antes de exibir drafts no multiplayer.
+
+## Mapas privados de campanha (Sprint 10A)
+
+Imagens ficam no bucket privado `campaign-maps`, limitadas a PNG/JPEG/WebP de até 8 MiB. O caminho é `<campaign_id>/<map_id>.<extensão>`; o servidor valida tamanho, MIME informado e assinatura binária antes do upload. O limite da Server Action é 9 MiB para acomodar o envelope multipart. O navegador não recebe credencial administrativa.
+
+A migration `202612050009_private_campaign_maps.sql` cria `campaign_maps` com metadados relacionais e `is_active`; índice único parcial garante no máximo um mapa ativo por campanha. RLS permite leitura a membros, inclusão somente ao mestre e acesso aos objetos Storage por pasta/campanha (leitura a membros e inclusão a mestres). Não há política pública nem exclusão de imagens antigas neste cartão.
+
+O mestre faz upload e cria o registro ainda inativo. A função `activate_campaign_map` verifica o papel e troca o ativo em uma única chamada transacional; exceção reverte a mudança, mantendo o mapa anterior. Se upload/registro falhar, o mapa anterior permanece e a operação pode ser refeita; se somente a ativação falhar, o registro enviado permanece inativo e a interface oferece retry. Mestres também podem selecionar versões previamente enviadas para reativar. A mesa carrega o registro via sessão/RLS e cria URL assinada de uma hora somente no servidor para membro autorizado. A URL é temporária e não torna o bucket público.

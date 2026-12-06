@@ -20,7 +20,7 @@ export default async function CampaignsPage() {
       <section className="py-12"><h1 className="serif text-5xl">Campanhas</h1><p className="mt-3 text-sm text-[#a9a294]">Visíveis somente para você e participantes autorizados.</p>
         <CampaignCreateForm />
         {error && <p role="alert" className="mt-6">Não foi possível carregar campanhas agora.</p>}
-        <ul className="mt-8 grid gap-3">{(campaigns ?? []).map((campaign) => <li key={campaign.id} className="rounded-xl border border-white/10 p-5"><h2 className="text-lg">{campaign.name}</h2><p className="mt-1 text-sm text-[#a9a294]">{campaign.mode === "solo" ? "Solo" : "Multiplayer"}</p></li>)}</ul>
+        <ul className="mt-8 grid gap-3">{(campaigns ?? []).map((campaign) => <li key={campaign.id} className="rounded-xl border border-white/10 p-5"><h2 className="text-lg">{campaign.name}</h2><p className="mt-1 text-sm text-[#a9a294]">{campaign.mode === "solo" ? "Solo" : "Multiplayer"}</p><Link href={`/campanhas/${campaign.id}`} className="mt-4 inline-block text-sm text-[#ddb86c]">Abrir mesa →</Link></li>)}</ul>
         {!error && campaigns?.length === 0 && <p className="mt-8 text-[#a9a294]">Você ainda não tem campanhas.</p>}
       </section>
     </main>
