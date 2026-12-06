@@ -1,0 +1,22 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+
+# tests
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# local environment
+.env*
+!.env.example
+
+# tooling
+*.tsbuildinfo
+.DS_Store
